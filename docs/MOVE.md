@@ -2,7 +2,9 @@
 
 Your chats are not in this repository, and they don't move with it. The chats, the phone link and the Notion connection belong to a Claude account. The code and the installed mod belong to the Mac.
 
-## Another Claude account, on the same Mac
+## Another Claude account
+
+These steps are for the same Mac.
 
 1. Sign out of the Claude desktop app and quit it (Cmd+Q). That stops the old Tracker chat.
 2. In Terminal, in the Tracker's folder, put the old account's data aside:
