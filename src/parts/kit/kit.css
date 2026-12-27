@@ -1,0 +1,2876 @@
+/*
+  The Collider kit: the values every part shares, then the pieces every part is built from (keys, links, chips,
+  options, pills, segmented pickers, tabs, fields, tick boxes, radios, switches, menus, popovers, disclosures, copy
+  keys, meters, spinners, bones and their reveal, rolling numbers, windows, notes, sortable lists, the picked bar,
+  cards). A part reads these instead of keeping its own copy, so one change here changes every part. The site's code
+  tab copies the values and pieces a part uses into its CSS.
+
+  Focus: every piece a person can press shows a 2px ring at half white (5.2 to 1 on the card) when the keyboard
+  reaches it, never on a click. Rows inside a list or a scrolling track draw it inside their edge; a field brightens
+  its own edge instead; a tick box, radio or switch draws it round the control, not its words.
+
+  Screen readers: every piece is a native element or carries its role, its name and its state (pressed, picked, on,
+  open, invalid), and the words under a control are read as its description. A control still wrong when the person
+  tries to go on takes the focus, so its error is read out.
+
+  Each piece's rules weigh one class, so a part's own class can place or size a piece without !important.
+*/
+:root {
+  /* Colour. Text values are measured on the card: text 15.4 to 1, soft 5.3 to 1, faint 5.2 to 1 (the floor). */
+  --kit-page: #121212;
+  --kit-surface: #1b1b1b;
+  --kit-float: #0c0c0c;
+  --kit-text: #f2f2f2;
+  --kit-soft: rgba(214, 214, 214, 0.62);
+  --kit-faint: rgba(255, 255, 255, 0.5);
+  --kit-hair: rgba(255, 255, 255, 0.07);
+  --kit-green: #6ee7a0;
+  --kit-amber: #f5b544;
+  --kit-red: #ff8a7e;
+  /* Plain red on its own tint is only 6 to 1: words on a red tint are red mixed with white. */
+  --kit-red-words: color-mix(in srgb, var(--kit-red) 60%, #fff);
+  --kit-focus: rgba(255, 255, 255, 0.5);
+  /* The edge of an empty field, tick box, radio or switch track: 3.3 to 1 on the card, enough to find it. */
+  --kit-edge: rgba(255, 255, 255, 0.38);
+
+  /* Fills: white at low strength paints everything else. */
+  --kit-key: rgba(255, 255, 255, 0.08);
+  --kit-key-hover: rgba(255, 255, 255, 0.13);
+  --kit-chip: rgba(255, 255, 255, 0.07);
+  --kit-tint: rgba(255, 255, 255, 0.06);
+  --kit-sunk: rgba(0, 0, 0, 0.3);
+  /* The one main action: a white key with dark words (15.9 to 1). */
+  --kit-main: #ececec;
+  --kit-main-hover: #d2d2d2;
+  --kit-on-main: #121212;
+
+  /* Depth: a hint of a raised key, never a heavy shadow, never a glow. */
+  --kit-shadow-card:
+    0 0 0 1px rgba(255, 255, 255, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  --kit-shadow-key:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 0 0 1px rgba(255, 255, 255, 0.04), 0 1px 2px rgba(0, 0, 0, 0.28),
+    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  --kit-shadow-key-down:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04), inset 0 0 0 1px rgba(255, 255, 255, 0.04), 0 1px 1px rgba(0, 0, 0, 0.25),
+    0 1px 2px -1px rgba(0, 0, 0, 0.3);
+  --kit-shadow-main:
+    inset 0 1px 0 #ffffff, inset 0 -1px 0 rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.3),
+    0 4px 10px -6px rgba(0, 0, 0, 0.5);
+  --kit-shadow-main-down: inset 0 1px 0 #ffffff, inset 0 -1px 0 rgba(0, 0, 0, 0.05), 0 1px 1px rgba(0, 0, 0, 0.3);
+  --kit-shadow-chip:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07), inset 0 0 0 1px rgba(255, 255, 255, 0.04), 0 1px 2px rgba(0, 0, 0, 0.25);
+  /* Picked: pressed into the card, the light on top gone. */
+  --kit-shadow-sunk: inset 0 1px 2px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --kit-shadow-track:
+    inset 0 1px 1px rgba(0, 0, 0, 0.4), inset 0 0 0 1px rgba(255, 255, 255, 0.04), 0 1px 0 rgba(255, 255, 255, 0.025);
+  --kit-shadow-thumb:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09), inset 0 0 0 1px rgba(255, 255, 255, 0.04), 0 1px 2px rgba(0, 0, 0, 0.35),
+    0 2px 6px -3px rgba(0, 0, 0, 0.45);
+  --kit-shadow-float: 0 0 0 1px #3a3a3a, 0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  /* A panel that opens over the card: a menu, a popover. */
+  --kit-raised: #212121;
+  --kit-shadow-raised:
+    0 0 0 1px rgba(255, 255, 255, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 28px 56px -20px rgba(0, 0, 0, 0.85);
+
+  /* What arrives: fast off the mark, a long soft landing. */
+  --kit-quint: cubic-bezier(0.23, 1, 0.32, 1);
+  /* Room that opens or closes: folds, panels, rows. */
+  --kit-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  /* Menus and popovers that answer a press. */
+  --kit-select: cubic-bezier(0.16, 1, 0.3, 1);
+  /* What leaves: slow start, gone at full speed. */
+  --kit-exit: cubic-bezier(0.4, 0, 1, 1);
+  /* What settles with a small overshoot: a radio's dot, a switch's knob. */
+  --kit-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+
+  --kit-hover: 150ms;
+  --kit-stagger: 36ms;
+
+  /*
+    Press: a key, a chip or a text button gives 3%, an icon button 5%, a whole row 1%. It goes in at once (75ms) and
+    comes back softly (200ms). A key whose menu or panel is open stays still, and so does a key that is turned off.
+  */
+  --kit-press-key: scale(0.97);
+  --kit-press-chip: scale(0.97);
+  --kit-press-icon: scale(0.95);
+  --kit-press-row: scale(0.99);
+  --kit-press-time: 200ms;
+}
+
+/* How long an icon button waits before its name shows. A row that has just shown one sets it to 0 for a moment. */
+@property --kit-tip-wait {
+  syntax: '<time>';
+  inherits: true;
+  initial-value: 400ms;
+}
+
+/* @kit button */
+/*
+  A key. secondary, the default: a raised dark key. primary: the white key, the one main action on a card.
+  tertiary: words only, for the way out (Not now, Skip, Show all). danger: a red key, only to confirm what cannot be
+  taken back. Sizes: small 28px for an action inside a line, medium 40px, large 44px for a page's own buttons.
+*/
+.kit-button {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-sizing: border-box;
+  height: 40px;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background-color: var(--kit-key);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
+  box-shadow: var(--kit-shadow-key);
+  color: var(--kit-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    color var(--kit-hover) ease,
+    box-shadow var(--kit-hover) ease,
+    transform var(--kit-press-time) ease-out;
+}
+.kit-button svg {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+}
+.kit-button:where([data-wide='true']) {
+  width: 100%;
+}
+.kit-button:where([data-size='small']) {
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 9px;
+  font-size: 13px;
+  line-height: 18px;
+}
+.kit-button:where([data-size='small']) svg {
+  width: 14px;
+  height: 14px;
+}
+.kit-button:where([data-size='large']) {
+  gap: 9px;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 13px;
+  font-size: 15px;
+}
+.kit-button:where([data-variant='primary']) {
+  background-color: var(--kit-main);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
+  box-shadow: var(--kit-shadow-main);
+  color: var(--kit-on-main);
+}
+.kit-button:where([data-variant='tertiary']) {
+  padding: 0 10px;
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none;
+  color: var(--kit-soft);
+}
+.kit-button:where([data-variant='tertiary'][data-size='small']) {
+  padding: 0 8px;
+}
+/* A key that stands for the page or view you are on. */
+.kit-button:where([aria-current='page']) {
+  background-color: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+.kit-button:where([data-variant='danger']) {
+  background-color: var(--kit-red);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.06),
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 4px 10px -6px rgba(0, 0, 0, 0.5);
+  color: #2a0b07;
+}
+@media (hover: hover) {
+  .kit-button:where(:hover:not(:disabled, [aria-disabled='true']:not([aria-busy='true']))) {
+    background-color: var(--kit-key-hover);
+  }
+  .kit-button:where([data-variant='primary']:hover:not(:disabled, [aria-disabled='true']:not([aria-busy='true']))) {
+    background-color: var(--kit-main-hover);
+  }
+  .kit-button:where([data-variant='tertiary']:hover:not(:disabled, [aria-disabled='true']:not([aria-busy='true']))) {
+    background-color: var(--kit-tint);
+    color: var(--kit-text);
+  }
+  .kit-button:where([data-variant='danger']:hover:not(:disabled, [aria-disabled='true']:not([aria-busy='true']))) {
+    background-color: color-mix(in srgb, var(--kit-red) 74%, #fff);
+  }
+}
+/* A press is answered at once: the key gives a little and its shadow closes up. */
+.kit-button:where(:active) {
+  --kit-press-time: 75ms;
+  transform: var(--kit-press-key);
+  box-shadow: var(--kit-shadow-key-down);
+}
+.kit-button:where([data-variant='primary']:active) {
+  box-shadow: var(--kit-shadow-main-down);
+}
+.kit-button:where([data-variant='tertiary']:active) {
+  transform: var(--kit-press-chip);
+  box-shadow: none;
+}
+.kit-button:where([aria-expanded='true'], :disabled, [aria-disabled='true']):where(:active) {
+  transform: none;
+}
+.kit-button:where(:disabled, [aria-disabled='true']:not([aria-busy='true'])) {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.kit-button:where(:focus-visible) {
+  outline: 2px solid var(--kit-focus);
+  outline-offset: 2px;
+}
+@media (pointer: coarse) {
+  .kit-button:where([data-size='large']) {
+    height: 48px;
+  }
+}
+/*
+  The icon in a key answers the pointer, softly: it goes a little the way it points and comes back the same way, in
+  250ms. An arrow moves along itself, an undo turns back round, any other icon grows a touch. An icon says its way
+  with data-go (out, right, left, down, up, back, forward); the usual line arrows are known by their names. Only
+  under a mouse, and never on a key that is turned off.
+*/
+.kit-button > :where(svg),
+.kit-button-face > :where(svg) {
+  --kit-icon-go: scale(1.12);
+  transition: transform 250ms var(--kit-drawer);
+}
+.kit-button :where(svg[data-go='out'], svg.lucide-arrow-up-right, svg.lucide-external-link) {
+  --kit-icon-go: translate(1.5px, -1.5px);
+}
+/* The out arrow is drawn small in its box: pulled in, so it stands as near its words as any other icon. */
+.kit-button > :where(svg.lucide-arrow-up-right) {
+  margin-inline: -3px;
+}
+.kit-button :where(svg[data-go='right'], svg.lucide-arrow-right, svg.lucide-chevron-right) {
+  --kit-icon-go: translateX(2px);
+}
+.kit-button :where(svg[data-go='left'], svg.lucide-arrow-left, svg.lucide-chevron-left) {
+  --kit-icon-go: translateX(-2px);
+}
+.kit-button :where(svg[data-go='down'], svg.lucide-arrow-down, svg.lucide-chevron-down, svg.lucide-download) {
+  --kit-icon-go: translateY(1.5px);
+}
+.kit-button :where(svg[data-go='up'], svg.lucide-arrow-up, svg.lucide-chevron-up, svg.lucide-upload) {
+  --kit-icon-go: translateY(-1.5px);
+}
+.kit-button :where(svg[data-go='back'], svg.lucide-undo-2, svg.lucide-undo, svg.lucide-rotate-ccw) {
+  --kit-icon-go: rotate(-24deg);
+}
+.kit-button :where(svg[data-go='forward'], svg.lucide-redo-2, svg.lucide-redo, svg.lucide-rotate-cw) {
+  --kit-icon-go: rotate(24deg);
+}
+@media (hover: hover) and (pointer: fine) {
+  .kit-button:where(:hover:not(:disabled, [aria-disabled='true'])) > :where(svg),
+  .kit-button:where(:hover:not(:disabled, [aria-disabled='true'])) > .kit-button-face > :where(svg) {
+    transform: var(--kit-icon-go);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-button > :where(svg),
+  .kit-button-face > :where(svg) {
+    transition-duration: 1ms;
+  }
+}
+/*
+  Busy, while what it started runs: the words drop away and a spinner comes down into their place, so the key keeps
+  its size. It keeps its colour, its hover and the focus it has, but a press does nothing, so nothing is sent twice.
+  When the work ends the spinner goes back up and the words return.
+*/
+.kit-button:where([data-busy]) {
+  overflow: hidden;
+}
+.kit-button-face {
+  display: inline-flex;
+  align-items: center;
+  gap: inherit;
+  transition:
+    transform 250ms var(--kit-drawer),
+    opacity 250ms var(--kit-drawer);
+}
+.kit-button-busy {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transform: translateY(-100%);
+  transition:
+    transform 300ms var(--kit-drawer),
+    opacity 300ms var(--kit-drawer);
+}
+.kit-button:where([data-busy='true']) {
+  cursor: progress;
+}
+.kit-button:where([data-busy='true']) > .kit-button-face {
+  opacity: 0;
+  transform: translateY(60%);
+}
+.kit-button:where([data-busy='true']) > .kit-button-busy {
+  opacity: 1;
+  transform: none;
+}
+/* Out of sight, the spinner holds still. */
+.kit-button:where(:not([data-busy='true'])) > .kit-button-busy .kit-spinner line {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-button,
+  .kit-button-face,
+  .kit-button-busy {
+    transition-duration: 1ms;
+  }
+}
+
+/* @kit icon-button */
+/* An icon with no words: quiet until the pointer is on it. Its name shows as a tip (the tip piece). */
+.kit-icon-button {
+  position: relative;
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--kit-soft);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    color var(--kit-hover) ease,
+    transform var(--kit-press-time) ease-out;
+}
+.kit-icon-button svg {
+  width: 16px;
+  height: 16px;
+}
+.kit-icon-button:where([data-size='small']) {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+}
+.kit-icon-button:where([data-size='small']) svg {
+  width: 14px;
+  height: 14px;
+}
+@media (hover: hover) {
+  .kit-icon-button:where(:hover:not(:disabled, [aria-disabled='true'])) {
+    background-color: var(--kit-chip);
+    color: var(--kit-text);
+  }
+}
+.kit-icon-button:where(:active) {
+  --kit-press-time: 75ms;
+  transform: var(--kit-press-icon);
+}
+.kit-icon-button:where([aria-expanded='true'], :disabled, [aria-disabled='true']):where(:active) {
+  transform: none;
+}
+/* Turned off, the icon dims but its name still shows, so it never just does nothing. */
+.kit-icon-button:where(:disabled, [aria-disabled='true']) {
+  background-color: transparent;
+  color: rgba(255, 255, 255, 0.24);
+  cursor: not-allowed;
+}
+.kit-icon-button:where(:focus-visible) {
+  outline: 2px solid var(--kit-focus);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-icon-button {
+    transition-duration: 1ms;
+  }
+}
+
+/* @kit tip */
+/*
+  A name over a control: after a 400ms rest under a mouse, at once from the keyboard, never under a finger.
+  data-tip holds the words; data-tip-side moves it below, left or right. Inside a .kit-tools row, once one name has
+  shown the next shows at once, until the pointer has been away for 300ms. The pointer can move onto the name and it
+  stays. Escape hides it: ui.tsx marks it data-tip-hidden until the pointer and the focus have left.
+*/
+/* Only with words to show: a control that has no name yet draws nothing. */
+.kit-tip:where([data-tip])::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  z-index: 5;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: var(--kit-float);
+  box-shadow: var(--kit-shadow-float);
+  color: var(--kit-text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+  transform: translate(-50%, 3px);
+  /* It lingers a moment before it goes, so a pointer crossing the gap onto it keeps it. */
+  transition:
+    opacity 120ms ease 150ms,
+    transform 120ms ease 150ms,
+    visibility 0s 270ms;
+}
+.kit-tip:where([data-tip-side='bottom'])::after {
+  top: calc(100% + 6px);
+  bottom: auto;
+  transform: translate(-50%, -3px);
+}
+.kit-tip:where([data-tip-side='left'])::after {
+  top: 50%;
+  right: calc(100% + 6px);
+  bottom: auto;
+  left: auto;
+  transform: translate(3px, -50%);
+}
+.kit-tip:where([data-tip-side='right'])::after {
+  top: 50%;
+  bottom: auto;
+  left: calc(100% + 6px);
+  transform: translate(-3px, -50%);
+}
+/* Before the hover rules, at the same weight: on hover their 400ms wait wins over this 300ms linger. */
+.kit-tools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  transition: --kit-tip-wait 0s 300ms;
+}
+@media (hover: hover) and (pointer: fine) {
+  /* Shown, the name takes the pointer: it is part of its control, so resting on it keeps it. */
+  .kit-tip:where(:hover)::after {
+    pointer-events: auto;
+    visibility: visible;
+    opacity: 1;
+    transform: translate(-50%, 0);
+    transition:
+      opacity 200ms var(--kit-quint) var(--kit-tip-wait, 400ms),
+      transform 200ms var(--kit-quint) var(--kit-tip-wait, 400ms),
+      visibility 0s var(--kit-tip-wait, 400ms);
+  }
+  .kit-tip:where([data-tip-side='left'], [data-tip-side='right']):where(:hover)::after {
+    transform: translate(0, -50%);
+  }
+  .kit-tools:where(:hover) {
+    --kit-tip-wait: 0ms;
+    transition-delay: 400ms;
+  }
+  /* Along a row, the name before goes at once, so two never stand together. */
+  .kit-tools:where(:hover) .kit-tip:where(:not(:hover))::after {
+    transition-delay: 0s, 0s, 120ms;
+  }
+}
+.kit-tip:where(:focus-visible)::after {
+  visibility: visible;
+  opacity: 1;
+  transform: translate(-50%, 0);
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease;
+}
+.kit-tip:where([data-tip-side='left'], [data-tip-side='right']):where(:focus-visible)::after {
+  transform: translate(0, -50%);
+}
+.kit-tip:where([data-tip-hidden='true'])::after {
+  visibility: hidden;
+  opacity: 0;
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-tip::after {
+    transition-duration: 1ms;
+  }
+}
+/* Reduced motion takes the movement away, not the waits that mean something: a name still waits for a resting pointer. */
+@media (prefers-reduced-motion: reduce) and (hover: hover) and (pointer: fine) {
+  .kit-tip:where(:hover)::after {
+    transition-delay: var(--kit-tip-wait, 400ms);
+  }
+}
+
+/* @kit link */
+/*
+  Words that go somewhere: underlined at a quarter white, and the line goes full white under the pointer. soft: in grey
+  running text, where the words light up too. Works on a link and on a button.
+*/
+.kit-link {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--kit-text);
+  font: inherit;
+  text-align: inherit;
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.25);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color var(--kit-hover) ease,
+    text-decoration-color var(--kit-hover) ease;
+}
+.kit-link svg {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  margin-left: 3px;
+  vertical-align: -2px;
+}
+.kit-link:where([data-tone='soft']) {
+  color: var(--kit-soft);
+}
+@media (hover: hover) {
+  .kit-link:where(:hover) {
+    color: var(--kit-text);
+    text-decoration-color: currentColor;
+  }
+}
+.kit-link:where(:focus-visible) {
+  outline: 2px solid var(--kit-focus);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-link {
+    transition-duration: 1ms;
+  }
+}
+
+/* @kit chip */
+/*
+  A small raised key with a few words: a suggestion, a filter, an answer to pick. A chip that can be picked shows a
+  plus; picked, it is pressed into the card and a check draws itself where the plus was.
+*/
+.kit-chip {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  box-sizing: border-box;
+  height: 32px;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background-color: var(--kit-chip);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0));
+  box-shadow: var(--kit-shadow-chip);
+  color: var(--kit-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 200ms ease-out,
+    box-shadow 200ms ease-out,
+    color 200ms ease-out,
+    transform var(--kit-press-time) ease-out;
+}
+.kit-chip svg {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+}
+.kit-chip > svg {
+  color: var(--kit-soft);
+}
+.kit-chip-icon {
+  display: grid;
+  margin-left: -2px;
+  color: var(--kit-soft);
+}
+.kit-chip:where([aria-pressed]) {
+  padding-left: 9px;
+}
+.kit-chip:where([aria-pressed='true']) {
+  background-color: var(--kit-sunk);
+  background-image: none;
+  box-shadow: var(--kit-shadow-sunk);
+}
+@media (hover: hover) {
+  .kit-chip:where(:not([aria-pressed='true']):hover) {
+    background-color: rgba(255, 255, 255, 0.12);
+  }
+  .kit-chip:where([aria-pressed='true']:hover) {
+    box-shadow:
+      inset 0 1px 2px rgba(0, 0, 0, 0.55),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+  }
+}
+.kit-chip:where(:active) {
+  --kit-press-time: 75ms;
+  transform: var(--kit-press-chip);
+  transition-duration: 75ms;
+}
+.kit-chip:where(:focus-visible) {
+  outline: 2px solid var(--kit-focus);
+  outline-offset: 2px;
+}
+/* The plus and the check share one spot. */
+.kit-chip-mark {
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+}
+.kit-chip-mark svg {
+  grid-area: 1 / 1;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.kit-chip-plus {
+  color: var(--kit-faint);
+  stroke-width: 2;
+  transition: opacity 160ms ease-out 80ms;
+}
+/* The gap is a little longer than the path, so no round cap shows before the stroke starts. */
+.kit-chip-check {
+  stroke-width: 2.5;
+  stroke-dasharray: 1 1.1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  transition:
+    opacity 120ms ease-out,
+    stroke-dashoffset 0s 120ms;
+}
+.kit-chip:where([aria-pressed='true']) .kit-chip-plus {
+  opacity: 0;
+  transition: opacity 80ms ease-out;
+}
+.kit-chip:where([aria-pressed='true']) .kit-chip-check {
+  opacity: 1;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 280ms var(--kit-drawer);
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-chip,
+  .kit-chip-mark svg {
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+}
+
+/* @kit option */
+/*
+  One of a few tiles to pick from: a time, a plan, a picture. Raised at rest; picked, it is pressed into the card and a
+  check draws itself in its top-right corner. Never a white fill: white stays the main key's. In an OptionGroup a tile
+  is a radio (aria-checked); on its own it is a key that stays pressed (aria-pressed).
+*/
+.kit-option {
+  position: relative;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-height: 56px;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background-color: var(--kit-key);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
+  box-shadow: var(--kit-shadow-key);
+  color: var(--kit-text);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 200ms ease-out,
+    color 200ms ease-out,
+    box-shadow 200ms ease-out,
+    transform var(--kit-press-time) ease-out;
+}
+.kit-option:where([aria-pressed='true'], [aria-checked='true']) {
+  background-color: var(--kit-sunk);
+  background-image: none;
+  box-shadow: var(--kit-shadow-sunk);
+}
+@media (hover: hover) {
+  .kit-option:where(:not([aria-pressed='true'], [aria-checked='true']):hover) {
+    background-color: var(--kit-key-hover);
+  }
+}
+.kit-option:where(:active) {
+  --kit-press-time: 75ms;
+  transform: var(--kit-press-chip);
+  transition-duration: 75ms;
+}
+.kit-option:where(:focus-visible) {
+  outline: 2px solid var(--kit-focus);
+  outline-offset: 2px;
+}
+.kit-option-check {
+  position: absolute;
+  top: 9px;
+  right: 10px;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: var(--kit-text);
+  stroke-width: 2.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+.kit-option:where([aria-pressed='true'], [aria-checked='true']) .kit-option-check {
+  opacity: 1;
+}
+.kit-option:where([aria-pressed='true'], [aria-checked='true']) .kit-option-check path {
+  animation: kit-check-draw 280ms var(--kit-drawer) both;
+}
+@keyframes kit-check-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-option,
+  .kit-option-check {
+    transition-duration: 1ms;
+  }
+  .kit-option-check path {
+    animation-duration: 1ms !important;
+  }
+}
+
+/* @kit pill */
+/* A short status in a corner: grey with white words, or tinted once it means something. Words on a pill are 7 to 1. */
+.kit-pill {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 5px;
+  box-sizing: border-box;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 8px;
+  background: var(--kit-chip);
+  color: var(--kit-text);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 24px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transition:
+    background-color 300ms ease,
+    color 300ms ease;
+}
+.kit-pill svg {
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+}
+.kit-pill:where([data-tone='done']) {
+  background: color-mix(in srgb, var(--kit-green) 13%, transparent);
+  color: var(--kit-green);
+}
+.kit-pill:where([data-tone='waiting']) {
+  background: color-mix(in srgb, var(--kit-amber) 13%, transparent);
+  color: var(--kit-amber);
+}
+.kit-pill:where([data-tone='failed']) {
+  background: color-mix(in srgb, var(--kit-red) 14%, transparent);
+  color: var(--kit-red-words);
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-pill {
+    transition-duration: 1ms;
+  }
+}
+
+/* @kit segmented */
+/*
+  Pick one of two to four: a sunk track, and a raised thumb that slides under the picked option. The track carries
+  --kit-count (how many) and --kit-at (the picked one, from 0).
+*/
+.kit-segmented {
+  position: relative;
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  box-sizing: border-box;
+  padding: 4px;
+  gap: 4px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.18);
+  box-shadow: var(--kit-shadow-track);
+}
+.kit-segmented::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc((100% - 8px - (var(--kit-count, 2) - 1) * 4px) / var(--kit-count, 2));
+  border-radius: 8px;
+  background: linear-gradient(180deg, #343434, #2d2d2d);
+  box-shadow: var(--kit-shadow-thumb);
+  transform: translateX(calc(var(--kit-at, 0) * (100% + 4px)));
+  transition: transform 340ms var(--kit-quint);
+}
+.kit-segmented > button {
+  position: relative;
+  min-width: 0;
+  height: 28px;
+  margin: 0;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--kit-soft);
+  font: inherit;
+  overflow: hidden;
+  font-size: 12.5px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color var(--kit-hover) ease,
+    background-color var(--kit-hover) ease,
+    transform var(--kit-press-time) ease-out;
+}
+.kit-segmented > button:where([aria-pressed='true']) {
+  color: var(--kit-text);
+}
+@media (hover: hover) {
+  .kit-segmented > button:where([aria-pressed='false']:hover) {
+    background-color: var(--kit-tint);
+    color: var(--kit-text);
+  }
+}
+.kit-segmented > button:where(:active) {
+  --kit-press-time: 75ms;
+  transform: var(--kit-press-chip);
+}
+.kit-segmented > button:where(:focus-visible) {
+  outline: 2px solid var(--kit-focus);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-segmented::before,
+  .kit-segmented > button {
+    transition-duration: 1ms;
+  }
+}
+
+/* @kit tabs */
+/*
+  Tabs switch the view under them: a sunk track, and a raised thumb that slides to the tab that is on, as wide as its
+  words. The arrow keys move between tabs, Home and End go to the ends, and only the tab that is on takes a Tab stop.
+  Until the thumb is measured, the tab that is on draws its own.
+*/
+.kit-tabs {
+  position: relative;
+  display: inline-flex;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 4px;
+  gap: 4px;
+  overflow-x: auto;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.18);
+  box-shadow: var(--kit-shadow-track);
+  scrollbar-width: none;
+}
+.kit-tabs::-webkit-scrollbar {
+  display: none;
+}
+.kit-tabs-thumb,
+.kit-tabs:where(:not([data-ready='true'])) > :where([aria-selected='true']) {
+  border-radius: 8px;
+  background: linear-gradient(180deg, #343434, #2d2d2d);
+  box-shadow: var(--kit-shadow-thumb);
+}
+.kit-tabs-thumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  width: var(--kit-tab-width, 0);
+  transform: translateX(var(--kit-tab-left, 0));
+}
+.kit-tabs:where([data-ready='true']) > .kit-tabs-thumb {
+  transition:
+    transform 340ms var(--kit-quint),
+    width 340ms var(--kit-quint);
+}
+.kit-tabs > :where([role='tab']) {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--kit-soft);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color var(--kit-hover) ease,
+    background-color var(--kit-hover) ease,
+    transform var(--kit-press-time) ease-out;
+}
+.kit-tabs > :where([role='tab']) svg {
+  width: 14px;
+  height: 14px;
+}
+.kit-tabs > :where([role='tab']):where([aria-selected='true']) {
+  color: var(--kit-text);
+}
+@media (hover: hover) {
+  .kit-tabs > :where([role='tab']):where([aria-selected='false']:hover) {
+    background-color: var(--kit-tint);
+    color: var(--kit-text);
+  }
+}
+.kit-tabs > :where([role='tab']):where(:active) {
+  --kit-press-time: 75ms;
+  transform: var(--kit-press-chip);
+}
+/* The track scrolls on a narrow screen, so the ring sits inside the tab rather than outside it. */
+.kit-tabs > :where([role='tab']):where(:focus-visible) {
+  outline: 2px solid var(--kit-focus);
+  outline-offset: -2px;
+}
+.kit-tab-panel:where(:focus-visible) {
+  border-radius: 12px;
+  outline: 2px solid var(--kit-focus);
+  outline-offset: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-tabs > .kit-tabs-thumb,
+  .kit-tabs > :where([role='tab']) {
+    transition-duration: 1ms;
+  }
+}
+
+/* @kit field */
+/*
+  A text field and the words round it. The label sits over the field, with Optional at its right when the field may be
+  left empty. A hint sits under the label (above) or under the field (below); an error takes the place of a hint below
+  and turns the edge amber, full amber while the person is in it. The box is sunk, with an edge at 3.3 to 1 that
+  brightens under the pointer and goes near white while typing: that bright edge is its focus state.
+*/
+/* The label and "(optional)" read as one phrase, side by side. */
+.kit-label-row {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+.kit-label {
+  overflow: hidden;
+  color: var(--kit-soft);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.kit-optional {
+  flex-shrink: 0;
+  color: var(--kit-faint);
+  font-size: 12px;
+  line-height: 18px;
+}
+.kit-hint {
+  margin: 0;
+  color: var(--kit-soft);
+  font-size: 12.5px;
+  line-height: 18px;
+}
+.kit-hint:where([data-position='above']) {
+  margin-top: -2px;
+  padding-bottom: 8px;
+}
+.kit-hint:where([data-position='below']) {
+  padding-top: 6px;
+}
+.kit-hint:where([data-tone='error']) {
+  color: var(--kit-amber);
+}
+.kit-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 36px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.24);
+}
+.kit-field::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--kit-edge);
+  border-radius: inherit;
+  pointer-events: none;
+  transition: border-color 200ms ease;
+}
+@media (hover: hover) {
+  .kit-field:where(:hover)::before {
+    border-color: rgba(255, 255, 255, 0.5);
+  }
+}
+.kit-field:where(:focus-within)::before {
+  border-color: rgba(255, 255, 255, 0.82);
+}
+.kit-field:where([data-error='true'])::before {
+  border-color: color-mix(in srgb, var(--kit-amber) 55%, transparent);
+}
+.kit-field:where([data-error='true']:focus-within)::before {
+  border-color: var(--kit-amber);
+}
+.kit-field > input {
+  display: block;
+  flex: 1;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0 11px;
+  border: 0;
+  border-radius: inherit;
+  outline: none;
+  background: transparent;
+  color: var(--kit-text);
+  font: inherit;
+  font-size: 13.5px;
+  line-height: 34px;
+  text-overflow: ellipsis;
+}
+.kit-field > input::placeholder {
+  color: var(--kit-faint);
+}
+/* A unit or sign before the value: €, @, https://. */
+.kit-field-prefix {
+  flex-shrink: 0;
+  padding-left: 11px;
+  color: var(--kit-soft);
+  font-size: 13.5px;
+}
+.kit-field-prefix + input {
+  padding-left: 4px;
+}
+/* The colours above give way to the system's own, so focus is a thicker edge in its highlight colour. */
+@media (forced-colors: active) {
+  .kit-field:where(:focus-within)::before {
+    border: 2px solid Highlight;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-field::before {
+    transition-duration: 1ms;
+  }
+}
+
+/* @kit clear */
+/*
+  Clearing a field with its X: the old words drop 12px and blur away while the placeholder settles in from 12px above
+  (400ms). Only the X does this; typing, Escape or a reset clear at once, and so does everything with reduced motion.
+  The X grows in from half size out of a blur when there is something to clear, and leaves the same way (200ms).
+*/
+.kit-clear-mirror {
+  position: absolute;
+  pointer-events: none;
+}
+.kit-clear-layer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  white-space: pre;
+}
+.kit-clear-out {
+  display: inline-block;
+  animation: kit-clear-out 400ms var(--kit-quint) both;
+}
+.kit-clear-in {
+  display: inline-block;
+  animation: kit-clear-in 400ms var(--kit-quint) both;
+}
+@keyframes kit-clear-out {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(12px);
+    filter: blur(2px);
+  }
+}
+@keyframes kit-clear-in {
+  from {
+    opacity: 0.9;
+    transform: translateY(-12px);
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+/* While the copy plays over it, the field's own words and placeholder hide; its caret stays. */
+:where(input[data-clearing='true']) {
+  -webkit-text-fill-color: transparent;
+}
+:where(input[data-clearing='true'])::placeholder {
+  color: transparent;
+}
+.kit-clear-key {
+  transition:
+    opacity 200ms var(--kit-select),
+    transform 200ms var(--kit-select),
+    filter 200ms var(--kit-select),
+    background-color var(--kit-hover) ease,
+    color var(--kit-hover) ease;
+}
+.kit-clear-key:where([data-shown='false']) {
+  opacity: 0;
+  transform: scale(0.5);
+  filter: blur(4px);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-clear-key {
+    transition-duration: 1ms;
+  }
+}
+
+/* @kit shake */
+/* A control that is still wrong when the person tries to go on gives a small shake, once per try. */
+@keyframes kit-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-3px);
+  }
+  40% {
+    transform: translateX(3px);
+  }
+  60% {
+    transform: translateX(-2px);
+  }
+  80% {
+    transform: translateX(1px);
+  }
+}
+.kit-shake:where([data-shake='true']) {
+  animation: kit-shake 400ms ease-in-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-shake:where([data-shake='true']) {
+    animation: none;
+  }
+}
+
+/* @kit control */
+/*
+  The row a tick box, a round pick or a switch sits in: the control, then its words, the whole row one press target.
+  The real input lies over the drawn control, unseen, so the keyboard, a screen reader and a form all get a plain
+  checkbox or radio. Its focus ring is drawn round the control. A switch can sit at the row's right end instead.
+*/
+.kit-control-row {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: fit-content;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.kit-control-row:where([data-placement='end']) {
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  width: 100%;
+}
+.kit-control-row:where([data-disabled='true']) {
+  cursor: not-allowed;
+}
+/* The drawn control is as tall as the first line of words, so a label that wraps keeps it on its first line. */
+.kit-control-spot {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  min-height: 20px;
+}
+.kit-control-input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+.kit-control-words {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.kit-control-label {
+  color: var(--kit-text);
+  font-size: 13.5px;
+  line-height: 20px;
+}
+.kit-control-sub {
+  color: var(--kit-soft);
+  font-size: 12.5px;
+  line-height: 18px;
+}
+.kit-control-row:where([data-disabled='true']) .kit-control-words {
+  opacity: 0.45;
+}
+.kit-control-error {
+  margin: 6px 0 0;
+  color: var(--kit-amber);
+  font-size: 12.5px;
+  line-height: 18px;
+}
+/* Under a row with the control at its start, the error lines up with the words. */
+.kit-control-error:where([data-indent='true']) {
+  padding-left: 28px;
+}
+.kit-control-group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.kit-control-legend {
+  margin-bottom: 10px;
+  padding: 0;
+  color: var(--kit-soft);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 18px;
+}
+.kit-control-list {
+  display: grid;
+  gap: 12px;
+}
+
+/* @kit checkbox */
+/*
+  A tick box. Empty, it is sunk with an edge bright enough to find (3.3 to 1 on the card); under the pointer a faint
+  tick shows what a press will do. Ticked, the box fills white first and the tick then draws itself on (350ms);
+  unticked, the tick pulls back the way it came (150ms) as the fill goes. Part-ticked shows a dash. Missing, the
+  edge is amber.
+*/
+.kit-check {
+  position: relative;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  background: var(--kit-sunk);
+  box-shadow:
+    inset 0 1px 1px rgba(0, 0, 0, 0.35),
+    inset 0 0 0 1px var(--kit-edge);
+  color: var(--kit-on-main);
+  transition:
+    background-color 150ms var(--kit-quint),
+    box-shadow 150ms var(--kit-quint);
+}
+.kit-check svg {
+  grid-area: 1 / 1;
+  width: 12px;
+  height: 12px;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.kit-check-preview {
+  color: rgba(255, 255, 255, 0.36);
+  opacity: 0;
+  transition: opacity 250ms var(--kit-quint);
+}
+/* Each dash is longer than its own line, so a box left empty keeps no stray dot of its round end. */
+.kit-check-tick,
+.kit-check-dash {
+  stroke-dasharray: var(--kit-check-len);
+  stroke-dashoffset: var(--kit-check-len);
+  transition: stroke-dashoffset 150ms var(--kit-quint);
+}
+.kit-check-tick {
+  --kit-check-len: 24;
+}
+.kit-check-dash {
+  --kit-check-len: 15;
+}
+.kit-control-input:checked + .kit-check,
+.kit-control-input:indeterminate + .kit-check {
+  background: var(--kit-main);
+  box-shadow: inset 0 1px 0 #ffffff;
+}
+.kit-control-input:checked:not(:indeterminate) + .kit-check .kit-check-tick,
+.kit-control-input:indeterminate + .kit-check .kit-check-dash {
+  stroke-dashoffset: 0;
+  transition-duration: 350ms;
+}
+.kit-control-input:where([aria-invalid='true']):not(:checked, :indeterminate) + .kit-check {
+  box-shadow:
+    inset 0 1px 1px rgba(0, 0, 0, 0.35),
+    inset 0 0 0 1px var(--kit-amber);
+}
+.kit-control-input:disabled + .kit-check {
+  opacity: 0.45;
+}
+@media (hover: hover) and (pointer: fine) {
+  .kit-control-row:hover
+    .kit-control-input:not(:checked, :indeterminate, :disabled, [aria-invalid='true'])
+    + .kit-check {
+    box-shadow:
+      inset 0 1px 1px rgba(0, 0, 0, 0.35),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+  }
+  .kit-control-row:hover .kit-control-input:not(:checked, :indeterminate, :disabled) + .kit-check .kit-check-preview {
+    opacity: 1;
+  }
+  .kit-control-row:hover .kit-control-input:is(:checked, :indeterminate):not(:disabled) + .kit-check {
+    background: var(--kit-main-hover);
+  }
+}
+.kit-control-input:focus-visible + .kit-check {
+  outline: 2px solid var(--kit-focus);
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  .kit-check {
+    border: 1px solid CanvasText;
+  }
+  .kit-control-input:is(:checked, :indeterminate) + .kit-check {
+    background: Highlight;
+    color: HighlightText;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-check,
+  .kit-check-preview,
+  .kit-check-tick,
+  .kit-check-dash {
+    transition-duration: 1ms !important;
+  }
+}
+
+/* @kit radio */
+/*
+  One of a few, as a round pick. Empty, it has the tick box's sunk look and edge; under the pointer a faint dot shows.
+  Picked, it fills white and its dark dot springs in from nothing with a small overshoot (350ms). The arrow keys
+  move between the picks of one group, as in any form.
+*/
+.kit-radio {
+  position: relative;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--kit-sunk);
+  box-shadow:
+    inset 0 1px 1px rgba(0, 0, 0, 0.35),
+    inset 0 0 0 1px var(--kit-edge);
+  transition:
+    background-color 150ms var(--kit-quint),
+    box-shadow 150ms var(--kit-quint);
+}
+.kit-radio-dot,
+.kit-radio-preview {
+  grid-area: 1 / 1;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.kit-radio-dot {
+  background: var(--kit-on-main);
+  opacity: 0;
+  transform: scale(0);
+  transition:
+    opacity 150ms var(--kit-quint),
+    transform 350ms var(--kit-spring);
+}
+.kit-radio-preview {
+  background: rgba(255, 255, 255, 0.36);
+  opacity: 0;
+  transition: opacity 250ms var(--kit-quint);
+}
+.kit-control-input:checked + .kit-radio {
+  background: var(--kit-main);
+  box-shadow: inset 0 1px 0 #ffffff;
+}
+.kit-control-input:checked + .kit-radio .kit-radio-dot {
+  opacity: 1;
+  transform: scale(1);
+}
+.kit-control-input:where([data-invalid='true']):not(:checked) + .kit-radio {
+  box-shadow:
+    inset 0 1px 1px rgba(0, 0, 0, 0.35),
+    inset 0 0 0 1px var(--kit-amber);
+}
+.kit-control-input:disabled + .kit-radio {
+  opacity: 0.45;
+}
+@media (hover: hover) and (pointer: fine) {
+  .kit-control-row:hover .kit-control-input:not(:checked, :disabled, [data-invalid='true']) + .kit-radio {
+    box-shadow:
+      inset 0 1px 1px rgba(0, 0, 0, 0.35),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+  }
+  .kit-control-row:hover .kit-control-input:not(:checked, :disabled) + .kit-radio .kit-radio-preview {
+    opacity: 1;
+  }
+  .kit-control-row:hover .kit-control-input:checked:not(:disabled) + .kit-radio {
+    background: var(--kit-main-hover);
+  }
+}
+.kit-control-input:focus-visible + .kit-radio {
+  outline: 2px solid var(--kit-focus);
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  .kit-radio {
+    border: 1px solid CanvasText;
+  }
+  .kit-control-input:checked + .kit-radio .kit-radio-dot {
+    background: Highlight;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-radio,
+  .kit-radio-dot,
+  .kit-radio-preview {
+    transition-duration: 1ms !important;
+  }
+}
+
+/* @kit switch */
+/*
+  On or off, for a setting that takes effect at once. Off, a sunk track with the tick box's edge and a grey knob; on,
+  the track turns a green tint and the knob green and slides across with a small overshoot (350ms). A screen reader
+  hears a switch, on or off. One that can be pressed answers the pointer anywhere on its row: the track's edge lights
+  up, and the knob brightens and grows a little. One that is turned off stays as it is.
+*/
+.kit-switch {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  width: 34px;
+  height: 20px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.24);
+  box-shadow:
+    inset 0 1px 1px rgba(0, 0, 0, 0.4),
+    inset 0 0 0 1px var(--kit-edge);
+  transition:
+    background-color 150ms var(--kit-quint),
+    box-shadow 150ms var(--kit-quint);
+}
+.kit-switch-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #8c8c8c;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  transition:
+    transform 350ms var(--kit-spring),
+    background-color 150ms var(--kit-quint);
+}
+.kit-control-input:checked + .kit-switch {
+  background: color-mix(in srgb, var(--kit-green) 28%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--kit-green) 30%, transparent);
+}
+.kit-control-input:checked + .kit-switch .kit-switch-knob {
+  background: var(--kit-green);
+  transform: translateX(14px);
+}
+.kit-control-input:disabled + .kit-switch {
+  opacity: 0.45;
+}
+@media (hover: hover) and (pointer: fine) {
+  .kit-control-row:hover .kit-control-input:not(:checked, :disabled) + .kit-switch {
+    background: rgba(255, 255, 255, 0.05);
+    box-shadow:
+      inset 0 1px 1px rgba(0, 0, 0, 0.4),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+  }
+  .kit-control-row:hover .kit-control-input:not(:checked, :disabled) + .kit-switch .kit-switch-knob {
+    background: #c4c4c4;
+    transform: scale(1.1);
+  }
+  .kit-control-row:hover .kit-control-input:checked:not(:disabled) + .kit-switch {
+    background: color-mix(in srgb, var(--kit-green) 38%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--kit-green) 62%, transparent);
+  }
+  .kit-control-row:hover .kit-control-input:checked:not(:disabled) + .kit-switch .kit-switch-knob {
+    background: color-mix(in srgb, var(--kit-green) 78%, #fff);
+    transform: translateX(14px) scale(1.1);
+  }
+}
+.kit-control-input:focus-visible + .kit-switch {
+  outline: 2px solid var(--kit-focus);
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  .kit-switch {
+    border: 1px solid CanvasText;
+  }
+  .kit-switch-knob {
+    background: CanvasText;
+  }
+  .kit-control-input:checked + .kit-switch .kit-switch-knob {
+    background: Highlight;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-switch,
+  .kit-switch-knob {
+    transition-duration: 1ms !important;
+  }
+}
+
+/* @kit menu */
+/*
+  A key that opens a short list of actions, grown from its key's corner in 150ms. The list opens in the page's top
+  layer, over everything and never cropped by the card; ui.tsx places it under its key, or over it when only there is
+  room. Opened from the keyboard, the first action has the focus; the arrow keys, Home, End and a first letter move it;
+  Escape closes the list and gives the focus back to the key; Tab closes it and moves on. A hint at the right is read
+  after the action's name, not in it. Actions take the filled marks from icons.tsx, 16px, soft; the key that opens the
+  list keeps its plain line.
+*/
+.kit-menu {
+  display: inline-flex;
+}
+.kit-menu-chevron {
+  --kit-icon-go: translateY(1.5px);
+  transition: transform 240ms var(--kit-quint);
+}
+.kit-menu > :where([aria-expanded='true']) .kit-menu-chevron {
+  transform: rotate(180deg);
+}
+/* Placed in the window by ui.tsx, so the browser's own popover look is set aside. */
+.kit-menu-list {
+  position: fixed;
+  inset: auto;
+  z-index: 20;
+  display: grid;
+  box-sizing: border-box;
+  max-height: calc(100vh - 16px);
+  margin: 0;
+  border: 0;
+  overflow: auto;
+  min-width: 200px;
+  max-width: min(320px, calc(100vw - 32px));
+  padding: 6px;
+  border-radius: 14px;
+  background: var(--kit-raised);
+  box-shadow: var(--kit-shadow-raised);
+  transform-origin: left top;
+  animation: kit-float-in 150ms var(--kit-select) both;
+}
+.kit-menu-list:where([data-align='end']) {
+  transform-origin: right top;
+}
+.kit-menu-list:where([data-side='top']) {
+  transform-origin: left bottom;
+}
+.kit-menu-list:where([data-side='top'][data-align='end']) {
+  transform-origin: right bottom;
+}
+/* Opened with a pointer, the list itself holds the focus, so no action looks picked. */
+.kit-menu-list:focus {
+  outline: none;
+}
+.kit-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 36px;
+  margin: 0;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--kit-text);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 20px;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--kit-hover) ease;
+}
+.kit-menu-item svg {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  color: var(--kit-soft);
+}
+.kit-menu-hint {
+  margin-left: auto;
+  padding-left: 16px;
+  color: var(--kit-faint);
+  font-size: 12.5px;
+  font-weight: 400;
+}
+.kit-menu-item:where([data-tone='danger']),
+.kit-menu-item:where([data-tone='danger']) svg {
+  color: var(--kit-red-words);
+}
+.kit-menu-item:where([aria-disabled='true']) {
+  color: var(--kit-faint);
+  cursor: default;
+}
+@media (hover: hover) {
+  .kit-menu-item:where(:not([aria-disabled='true']):hover) {
+    background-color: rgba(255, 255, 255, 0.07);
+  }
+}
+.kit-menu-item:where(:focus) {
+  outline: none;
+}
+.kit-menu-item:where(:focus-visible) {
+  background-color: rgba(255, 255, 255, 0.07);
+  outline: 2px solid var(--kit-focus);
+  outline-offset: -2px;
+}
+.kit-menu-line {
+  height: 1px;
+  margin: 6px 4px;
+  background: var(--kit-hair);
+}
+@keyframes kit-float-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-menu-chevron,
+  .kit-menu-item {
+    transition-duration: 1ms;
+  }
+  .kit-menu-list {
+    animation-duration: 1ms;
+  }
+}
+
+/* @kit popover */
+/*
+  A small panel a key opens: a few lines, a setting or two. Like a menu, it opens in the page's top layer, beside its
+  key. It holds the focus while open; Escape, a press outside it or Tab past its end close it, and Escape gives the
+  focus back to its key.
+*/
+.kit-popover {
+  display: inline-flex;
+}
+/* Placed in the window by ui.tsx, so the browser's own popover look is set aside. */
+.kit-popover-panel {
+  position: fixed;
+  inset: auto;
+  z-index: 20;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(300px, calc(100vw - 32px));
+  max-height: calc(100vh - 16px);
+  margin: 0;
+  border: 0;
+  overflow: auto;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--kit-raised);
+  box-shadow: var(--kit-shadow-raised);
+  color: var(--kit-soft);
+  font-size: 13px;
+  line-height: 19px;
+  text-align: left;
+  transform-origin: left top;
+  animation: kit-pop-in 150ms var(--kit-select) both;
+}
+.kit-popover-panel:where([data-align='end']) {
+  transform-origin: right top;
+}
+.kit-popover-panel:where([data-side='top']) {
+  transform-origin: left bottom;
+}
+.kit-popover-panel:where([data-side='top'][data-align='end']) {
+  transform-origin: right bottom;
+}
+.kit-popover-panel:focus {
+  outline: none;
+}
+.kit-popover-title {
+  margin: 0 0 4px;
+  color: var(--kit-text);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 20px;
+}
+@keyframes kit-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-popover-panel {
+    animation-duration: 1ms;
+  }
+}
+
+/* @kit disclosure */
+/*
+  A row that opens to show more under it. The chevron turns, the room opens in 440ms and closes in 320ms, and what is
+  inside fades so it is gone before its room is. Stacked, the rows share a hairline.
+*/
+.kit-disclosure + .kit-disclosure {
+  border-top: 1px solid var(--kit-hair);
+}
+.kit-disclosure-heading {
+  margin: 0;
+  font: inherit;
+}
+.kit-disclosure-button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  width: calc(100% + 16px);
+  min-height: 44px;
+  margin: 0 -8px;
+  padding: 10px 8px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--kit-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    transform var(--kit-press-time) ease-out;
+}
+.kit-disclosure-summary {
+  flex: 1;
+  min-width: 0;
+}
+.kit-disclosure-hint {
+  flex-shrink: 0;
+  color: var(--kit-faint);
+  font-size: 12.5px;
+  font-weight: 400;
+}
+.kit-disclosure-chevron {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  color: var(--kit-soft);
+  transition: transform 320ms var(--kit-quint);
+}
+.kit-disclosure-button:where([aria-expanded='true']) .kit-disclosure-chevron {
+  transform: rotate(180deg);
+}
+@media (hover: hover) {
+  .kit-disclosure-button:where(:hover) {
+    background-color: var(--kit-tint);
+  }
+}
+.kit-disclosure-button:where(:active) {
+  --kit-press-time: 75ms;
+  transform: var(--kit-press-row);
+}
+.kit-disclosure-button:where(:focus-visible) {
+  outline: 2px solid var(--kit-focus);
+  outline-offset: 2px;
+}
+.kit-disclosure-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 320ms var(--kit-drawer);
+}
+.kit-disclosure:where([data-open='true']) > .kit-disclosure-panel {
+  grid-template-rows: 1fr;
+  transition-duration: 440ms;
+}
+.kit-disclosure-in {
+  min-height: 0;
+  overflow: hidden;
+  color: var(--kit-soft);
+  font-size: 13.5px;
+  line-height: 20px;
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+.kit-disclosure:where([data-open='true']) .kit-disclosure-in {
+  opacity: 1;
+  transition: opacity 320ms var(--kit-quint) 80ms;
+}
+.kit-disclosure-body {
+  padding: 0 0 14px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-disclosure-button,
+  .kit-disclosure-chevron,
+  .kit-disclosure-panel,
+  .kit-disclosure-in {
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+}
+
+/* @kit copy */
+/*
+  A key that copies: its icon turns into a green check, scaling and blurring across, and the words change with it for
+  1.5s. Both words share one spot, so the key keeps the width of the longer. A screen reader hears "Copied". It is the
+  same key as any other: the gap between icon and words is the key's own, and under the pointer its icon moves too,
+  the two sheets sliding a little apart.
+*/
+.kit-copy-faces,
+.kit-copy-icon {
+  display: inline-grid;
+  place-items: center;
+  gap: inherit;
+}
+.kit-copy-faces > *,
+.kit-copy-icon > * {
+  grid-area: 1 / 1;
+}
+.kit-copy-face {
+  display: inline-flex;
+  align-items: center;
+  gap: inherit;
+  transition:
+    opacity 200ms var(--kit-drawer),
+    filter 200ms var(--kit-drawer);
+}
+.kit-copy-face svg,
+.kit-copy-icon > svg {
+  transition:
+    opacity 250ms var(--kit-drawer),
+    transform 250ms var(--kit-drawer),
+    filter 250ms var(--kit-drawer);
+}
+.kit-copy-face:where([data-shown='false']) {
+  opacity: 0;
+  filter: blur(2px);
+}
+.kit-copy-face:where([data-shown='false']) svg,
+.kit-copy-icon > svg:where([data-shown='false']) {
+  opacity: 0;
+  transform: scale(0.5);
+  filter: blur(4px);
+}
+.kit-copy-glyph :where(rect, path) {
+  transition: transform 250ms var(--kit-drawer);
+}
+@media (hover: hover) and (pointer: fine) {
+  .kit-copy:where(:hover:not(:disabled, [aria-disabled='true'], [data-copied='true'])) .kit-copy-glyph rect {
+    transform: translate(1.25px, 1.25px);
+  }
+  .kit-copy:where(:hover:not(:disabled, [aria-disabled='true'], [data-copied='true'])) .kit-copy-glyph path {
+    transform: translate(-1.25px, -1.25px);
+  }
+}
+.kit-copy-done {
+  color: var(--kit-green);
+}
+/* On the white key the green would not read: the check keeps the key's own dark words. */
+.kit-button:where([data-variant='primary']) .kit-copy-done {
+  color: inherit;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-copy-face,
+  .kit-copy-face svg,
+  .kit-copy-icon > svg,
+  .kit-copy-glyph :where(rect, path) {
+    transition-duration: 1ms;
+  }
+}
+
+/* @kit sr */
+/* Words for a screen reader only: a status that says Copied, a heading the eye does not need. */
+.kit-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* @kit meter */
+/*
+  A meter or progress bar: a reading, never the look of a key. --kit-share (0 to 1) on the fill; it glides at an even
+  speed between two reports, and jumps when motion is turned down.
+*/
+.kit-meter {
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--kit-key);
+}
+.kit-meter > span {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--kit-text);
+  transform: scaleX(var(--kit-share, 0));
+  transform-origin: left center;
+  transition: transform 240ms linear;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-meter > span {
+    transition-duration: 1ms;
+  }
+}
+
+/* @kit spinner */
+/*
+  Work under way: eight short bars round a point, each fading in turn, once round every 0.8s. It takes the colour of
+  the words beside it, and their size: 16px in a key, 14px in a small one. With motion turned down the bars hold
+  still, brighter towards the leading one.
+*/
+.kit-spinner {
+  display: block;
+  flex-shrink: 0;
+  width: var(--kit-spinner-size, 16px);
+  height: var(--kit-spinner-size, 16px);
+}
+.kit-spinner line {
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  animation: kit-spinner-fade 800ms linear infinite;
+  animation-delay: calc((var(--kit-bar) - 8) * 100ms);
+}
+.kit-spinner-status {
+  display: inline-flex;
+}
+@keyframes kit-spinner-fade {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.15;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-spinner line {
+    animation: none;
+    opacity: calc(0.2 + var(--kit-bar) * 0.11);
+  }
+}
+
+/* @kit skeleton */
+/*
+  Room held for what is loading: bones where the words will be, with a slow light passing through them. A text bone
+  sits in the line box of the words it stands for, so nothing moves when they come. The light is a layer of its own,
+  moved by the compositor, and it stops once the content is in.
+
+  The reveal: the bones and the content share one spot and fade across each other in 250ms, the layer on its way out
+  going a touch soft. Nothing slides. A load that ends quickly never shows bones at all (useDelayedLoading).
+*/
+:where(.kit-skeleton) {
+  position: relative;
+}
+.kit-skeleton {
+  display: block;
+  flex-shrink: 0;
+  height: 12px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.kit-skeleton:where([data-shape='circle']) {
+  border-radius: 50%;
+}
+.kit-skeleton:where([data-shape='block']) {
+  border-radius: 12px;
+}
+.kit-skeleton::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0));
+  transform: translateX(50%);
+  animation: kit-skeleton-shimmer 2.4s linear infinite;
+}
+/* The line box a text bone stands in. */
+.kit-skeleton-line {
+  display: flex;
+  align-items: center;
+}
+/*
+  One ease-in-out pass over four bone widths a cycle. The light is one bone wide, so it leaves the bone twice on the
+  way; each stretch between keeps its own piece of the curve, and step-end holds it out of sight on the way back.
+*/
+@keyframes kit-skeleton-shimmer {
+  0% {
+    transform: translateX(50%);
+    animation-timing-function: cubic-bezier(0.3774, 0, 0.7031, 0.3909);
+  }
+  24.6039% {
+    transform: translateX(100%);
+    animation-timing-function: step-end;
+  }
+  24.6139% {
+    transform: translateX(-100%);
+    animation-timing-function: cubic-bezier(0.3664, 0.2501, 0.6744, 0.6472);
+  }
+  57.35% {
+    transform: translateX(100%);
+    animation-timing-function: step-end;
+  }
+  57.36% {
+    transform: translateX(-100%);
+    animation-timing-function: cubic-bezier(0.2864, 0.5388, 0.5905, 1);
+  }
+  100% {
+    transform: translateX(50%);
+  }
+}
+.kit-reveal {
+  position: relative;
+  display: grid;
+}
+/* It holds the focus only while its content reloads, for a moment, and shows no ring for it. */
+.kit-reveal:focus {
+  outline: none;
+}
+.kit-reveal-bones,
+.kit-reveal-content {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+/*
+  The layer on its way out. visibility waits out the fade, then takes the layer out of the tab order and away from
+  a screen reader; opacity alone would leave its keys and links in reach.
+*/
+.kit-reveal-content {
+  opacity: 0;
+  filter: blur(2px);
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 250ms ease-in-out,
+    filter 250ms ease-in-out,
+    visibility 0s linear 250ms;
+}
+.kit-reveal-bones {
+  opacity: 1;
+  filter: none;
+  visibility: visible;
+  transition:
+    opacity 250ms ease-in-out,
+    filter 250ms ease-in-out,
+    visibility 0s;
+}
+:where(.kit-reveal[data-state='ready']) > .kit-reveal-bones {
+  opacity: 0;
+  filter: blur(2px);
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 250ms ease-in-out,
+    filter 250ms ease-in-out,
+    visibility 0s linear 250ms;
+}
+:where(.kit-reveal[data-state='ready']) > .kit-reveal-content {
+  opacity: 1;
+  filter: none;
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    opacity 250ms ease-in-out,
+    filter 250ms ease-in-out,
+    visibility 0s;
+}
+/* Nothing looks at the bones once the content is in: the light holds still where it is, through the fade. */
+:where(.kit-reveal[data-state='ready']) > .kit-reveal-bones .kit-skeleton::before {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-skeleton::before {
+    animation: none;
+    opacity: 0;
+  }
+  .kit-reveal-bones,
+  .kit-reveal-content {
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+}
+
+/* @kit roll */
+/*
+  A number that changes in place. Only the figures that changed move, one after another (60ms apart, 120ms at most):
+  up from below when the number grows, down from above when it falls, softening in and settling with a small
+  overshoot. Tabular figures, so nothing beside it moves. It is read as one word, never figure by figure, and its
+  changes are not read out: say them once in the part's status line.
+*/
+.kit-roll {
+  display: inline-flex;
+  font-variant-numeric: tabular-nums;
+  white-space: pre;
+}
+.kit-roll-glyph {
+  display: inline-block;
+}
+.kit-roll-glyph:where([data-way='up']) {
+  animation: kit-roll-up 380ms var(--kit-spring) both;
+}
+.kit-roll-glyph:where([data-way='down']) {
+  animation: kit-roll-down 380ms var(--kit-spring) both;
+}
+@keyframes kit-roll-up {
+  from {
+    opacity: 0;
+    transform: translateY(0.5em);
+    filter: blur(2px);
+  }
+}
+@keyframes kit-roll-down {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5em);
+    filter: blur(2px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-roll-glyph {
+    animation: none !important;
+  }
+}
+
+/* @kit dialog */
+/*
+  A window over the page, for a choice or a form that needs all of someone's attention. The page dims behind it and
+  cannot be reached; Escape, a press on the dim or the close key shut it, and the focus goes back to what opened it.
+  While busy (a request running) nothing closes it.
+
+  dialog: a card in the middle that grows in from 96% in 150ms and leaves the same way. On a phone it is a sheet that
+  rises from the foot of the screen in 400ms. panel: a tall pane that slides in from the right in 400ms and leaves in
+  250ms. A panel opened over a panel stacks on it: the one behind steps back and dims, and comes forward again when
+  the front one closes. The mark over a dialog's title settles in on every open.
+*/
+.kit-dialog {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: auto;
+  max-width: none;
+  height: auto;
+  max-height: none;
+  margin: 0;
+  padding: 16px;
+  overflow: clip;
+  border: 0;
+  background: transparent;
+  color: var(--kit-text);
+  font-size: 14px;
+  line-height: 20px;
+  text-align: left;
+}
+.kit-dialog:where([open]) {
+  display: grid;
+  place-items: center;
+}
+.kit-dialog:where([data-state='closed']) {
+  pointer-events: none;
+}
+.kit-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.7);
+  animation: kit-dialog-dim-in 150ms var(--kit-select);
+}
+.kit-dialog:where([data-state='closed'])::backdrop {
+  animation: kit-dialog-dim-out 150ms var(--kit-exit) forwards;
+}
+/* Over another window the page is dim already: the window behind dims instead. */
+.kit-dialog:where([data-nested='true'])::backdrop {
+  background: transparent;
+}
+/* The page behind stands still. A scrollbar it had keeps its room (ui.tsx marks data-kit-gutter), so nothing shifts. */
+html:has(.kit-dialog[open]) {
+  overflow: hidden;
+}
+html:has(.kit-dialog[open])[data-kit-gutter] {
+  scrollbar-gutter: stable;
+}
+.kit-dialog-box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 420px;
+  max-height: 100%;
+  overflow: clip;
+  border-radius: 20px;
+  background: var(--kit-surface);
+  box-shadow: var(--kit-shadow-raised);
+  outline: none;
+  translate: var(--kit-stack-x, 0) 0;
+  scale: var(--kit-stack-scale, 1);
+  transition:
+    translate 400ms var(--kit-drawer),
+    scale 400ms var(--kit-drawer);
+  animation: kit-dialog-in 150ms var(--kit-select);
+}
+.kit-dialog:where([data-state='closed']) .kit-dialog-box {
+  animation: kit-dialog-out 150ms var(--kit-exit) forwards;
+}
+/* The dim a window takes while another stands in front of it. */
+.kit-dialog-box::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 250ms var(--kit-drawer);
+}
+.kit-dialog:where(:not([data-depth='0'])) .kit-dialog-box::after {
+  opacity: 1;
+}
+.kit-dialog-head {
+  flex-shrink: 0;
+  padding: 20px 56px 0 20px;
+}
+.kit-dialog-mark {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 14px;
+  border-radius: 50%;
+  background: var(--kit-chip);
+  color: var(--kit-text);
+  animation: kit-dialog-mark-in 300ms var(--kit-quint) 60ms backwards;
+}
+.kit-dialog-mark svg {
+  width: 20px;
+  height: 20px;
+}
+.kit-dialog-mark:where([data-tone='done']) {
+  background: color-mix(in srgb, var(--kit-green) 13%, transparent);
+  color: var(--kit-green);
+}
+.kit-dialog-mark:where([data-tone='waiting']) {
+  background: color-mix(in srgb, var(--kit-amber) 13%, transparent);
+  color: var(--kit-amber);
+}
+.kit-dialog-mark:where([data-tone='failed']) {
+  background: color-mix(in srgb, var(--kit-red) 13%, transparent);
+  color: var(--kit-red);
+}
+.kit-dialog-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 24px;
+}
+.kit-dialog-text {
+  margin: 4px 0 0;
+  color: var(--kit-soft);
+  font-size: 13.5px;
+  line-height: 20px;
+}
+/* A little room at its foot, so the ring of a last control is not cut off where it scrolls. */
+.kit-dialog-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 12px 20px 4px;
+  overflow-y: auto;
+  color: var(--kit-soft);
+  overscroll-behavior: contain;
+}
+.kit-dialog-body:where(:empty) {
+  display: none;
+}
+.kit-dialog-keys {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 16px 20px 20px;
+}
+/* Level with the title line. */
+.kit-dialog-close {
+  position: absolute;
+  top: 18px;
+  right: 16px;
+}
+.kit-dialog:where([data-kind='panel'][open]) {
+  place-items: stretch end;
+  padding: 12px;
+}
+.kit-dialog:where([data-kind='panel']) .kit-dialog-box {
+  transform-origin: 100% 50%;
+  width: 90%;
+  max-width: 480px;
+  height: 100%;
+  border-radius: 16px;
+  animation: kit-panel-in 400ms var(--kit-drawer);
+}
+.kit-dialog:where([data-kind='panel'][data-state='closed']) .kit-dialog-box {
+  animation: kit-panel-out 250ms var(--kit-exit) forwards;
+}
+.kit-dialog:where([data-kind='panel']) .kit-dialog-body {
+  padding-bottom: 20px;
+}
+.kit-dialog:where([data-kind='panel']) .kit-dialog-keys {
+  border-top: 1px solid var(--kit-hair);
+}
+@media (min-width: 640px) {
+  /* The front panel steps left to show the edge of the one behind, which steps back and down in size. */
+  .kit-dialog:where([data-kind='panel'][data-depth='0'][data-stacked='true']) {
+    --kit-stack-x: -12px;
+  }
+  .kit-dialog:where([data-kind='panel'][data-depth='1']) {
+    --kit-stack-scale: 0.95;
+  }
+  .kit-dialog:where([data-kind='panel'][data-depth='2']) {
+    --kit-stack-x: 6px;
+    --kit-stack-scale: 0.9;
+  }
+}
+@media (max-width: 639px) {
+  .kit-dialog:where([data-kind='dialog'][open]) {
+    place-items: end stretch;
+    padding: 0;
+  }
+  .kit-dialog:where([data-kind='dialog']) .kit-dialog-box {
+    max-width: none;
+    max-height: calc(100% - 24px);
+    padding-bottom: env(safe-area-inset-bottom);
+    border-radius: 20px 20px 0 0;
+    animation: kit-sheet-in 400ms var(--kit-drawer);
+  }
+  .kit-dialog:where([data-kind='dialog'][data-state='closed']) .kit-dialog-box {
+    animation: kit-sheet-out 250ms var(--kit-exit) forwards;
+  }
+  .kit-dialog:where([data-kind='dialog']) .kit-dialog-keys > * {
+    flex: 1 1 0;
+  }
+  .kit-dialog:where([data-kind='panel'][open]) {
+    padding: 0;
+  }
+  .kit-dialog:where([data-kind='panel']) .kit-dialog-box {
+    width: 100%;
+    max-width: none;
+    border-radius: 0;
+  }
+}
+@keyframes kit-dialog-dim-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes kit-dialog-dim-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes kit-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(2%) scale(0.96);
+  }
+}
+@keyframes kit-dialog-out {
+  to {
+    opacity: 0;
+    transform: translateY(2%) scale(0.96);
+  }
+}
+@keyframes kit-panel-in {
+  from {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+}
+@keyframes kit-panel-out {
+  to {
+    opacity: 0;
+    transform: translateX(40%) scale(0.98);
+  }
+}
+@keyframes kit-sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+}
+@keyframes kit-sheet-out {
+  to {
+    opacity: 0;
+    transform: translateY(40%) scale(0.98);
+  }
+}
+@keyframes kit-dialog-mark-in {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+    filter: blur(2px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-dialog::backdrop,
+  .kit-dialog-box,
+  .kit-dialog-mark {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+  }
+  .kit-dialog-box,
+  .kit-dialog-box::after {
+    transition-duration: 1ms;
+  }
+}
+
+/* @kit toast */
+/*
+  A short note that something happened, at the foot of the window: bottom right, bottom centre on a phone. A new one
+  rises in over the last, which steps back behind it; three show at most. Under the pointer or the keyboard the pile
+  opens into a list and every clock stops. A note goes by itself after 4s, or at once with its close key or a swipe
+  down. One that needs a look (amber) or failed (red) stays until it is closed and dims the page behind it; Escape or
+  a press on the dim closes it. Each note is read out once, a failure at once.
+*/
+.kit-toaster {
+  position: fixed;
+  right: 24px;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  z-index: 60;
+  width: 356px;
+  max-width: calc(100vw - 32px);
+  pointer-events: none;
+}
+.kit-toast-list {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transition: height 400ms var(--kit-drawer);
+}
+/* Opened, the list holds the pointer across the gaps between its notes. */
+.kit-toast-list:where([data-open='true']) {
+  pointer-events: auto;
+}
+.kit-toast {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--kit-raised);
+  box-shadow: var(--kit-shadow-raised);
+  pointer-events: auto;
+  touch-action: none;
+  transform: translateY(calc(var(--kit-toast-y, 0px) + var(--kit-swipe, 0px))) scale(var(--kit-toast-scale, 1));
+  transform-origin: 50% 0;
+  transition:
+    transform 400ms var(--kit-drawer),
+    opacity 400ms var(--kit-drawer),
+    height 400ms var(--kit-drawer);
+}
+.kit-toast:where([data-mounted='false']) {
+  opacity: 0;
+  transform: translateY(100%);
+}
+.kit-toast:where([data-gone='true']) {
+  opacity: 0;
+  pointer-events: none;
+}
+.kit-toast:where([data-swiping='true']) {
+  transition: none;
+}
+.kit-toast:where([data-state='closed']) {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(calc(var(--kit-toast-y, 0px) + var(--kit-swipe, 0px) + 12px))
+    scale(calc(var(--kit-toast-scale, 1) * 0.96));
+  transition:
+    transform 200ms var(--kit-exit),
+    opacity 200ms var(--kit-exit);
+}
+.kit-toast-content {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 12px 12px 14px;
+  transition: opacity 200ms ease;
+}
+/* Behind the front note in a closed pile, only the edge of a note shows. */
+.kit-toast:where([data-behind='true']) .kit-toast-content {
+  opacity: 0;
+}
+.kit-toast-mark {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-top: 4px;
+}
+.kit-toast-mark svg {
+  width: 16px;
+  height: 16px;
+}
+.kit-toast-mark:where([data-tone='done']) {
+  color: var(--kit-green);
+}
+.kit-toast-mark:where([data-tone='waiting']) {
+  color: var(--kit-amber);
+}
+.kit-toast-mark:where([data-tone='failed']) {
+  color: var(--kit-red);
+}
+.kit-toast-words {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 4px 0;
+}
+.kit-toast-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+.kit-toast-detail {
+  margin: 2px 0 0;
+  color: var(--kit-soft);
+  font-size: 13px;
+  line-height: 18px;
+}
+.kit-toast-keys {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  margin-top: 0;
+}
+/* The dim behind a note that waits on a person: darkest by the note, gone by the far side of the page. */
+.kit-toast-shade {
+  position: fixed;
+  inset: 0;
+  z-index: 59;
+  background: radial-gradient(130% 90% at 100% 100%, rgba(0, 0, 0, 0.62), rgba(0, 0, 0, 0) 70%);
+  animation: kit-dialog-dim-in 300ms var(--kit-select);
+}
+.kit-toast-shade:where([data-state='closed']) {
+  pointer-events: none;
+  animation: kit-dialog-dim-out 200ms var(--kit-exit) forwards;
+}
+@media (max-width: 639px) {
+  .kit-toaster {
+    right: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    left: 16px;
+    width: auto;
+    max-width: none;
+  }
+  .kit-toast-shade {
+    background: radial-gradient(140% 80% at 50% 100%, rgba(0, 0, 0, 0.62), rgba(0, 0, 0, 0) 70%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-toast,
+  .kit-toast-list,
+  .kit-toast-content {
+    transition-duration: 1ms !important;
+  }
+  .kit-toast-shade {
+    animation-duration: 1ms !important;
+  }
+}
+
+/* @kit sort */
+/*
+  A list people put in order. Each row has a grip. Dragged by it, the row lifts off the list, a touch bigger, and
+  follows the pointer while the others glide out of its way over a sunk slot where it will land; let go and it glides
+  into place and settles. Escape puts it back. From the keyboard the arrows, Home and End on a grip move its row at
+  once, the focus staying on the grip. A screen reader hears every step with the row's name and place.
+*/
+.kit-sort {
+  position: relative;
+}
+.kit-sort-list {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.kit-sort-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 4px 8px 4px 4px;
+  border-radius: 12px;
+  background-color: transparent;
+  transition:
+    scale 300ms var(--kit-spring),
+    background-color 150ms ease;
+}
+/* The hairline between rows, under the words, not under the grip. */
+.kit-sort-row + .kit-sort-row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 8px;
+  left: 40px;
+  height: 1px;
+  background: var(--kit-hair);
+  transition: opacity 150ms ease;
+}
+/* The shadow is a layer of its own that fades, so the lift never repaints a moving shadow. */
+.kit-sort-row::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 18px 36px -12px rgba(0, 0, 0, 0.75);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 300ms var(--kit-quint);
+}
+.kit-sort-row:where([data-lifted]) {
+  z-index: 2;
+  background-color: var(--kit-raised);
+  scale: 1.02;
+  transition:
+    scale 250ms var(--kit-spring),
+    background-color 150ms ease;
+}
+.kit-sort-row:where([data-lifted])::after {
+  opacity: 1;
+  transition-duration: 250ms;
+}
+.kit-sort-row:where([data-lifted])::before,
+.kit-sort-row:where([data-lifted]) + .kit-sort-row::before {
+  opacity: 0;
+}
+.kit-sort-grip {
+  cursor: grab;
+  touch-action: none;
+}
+.kit-sort-row:where([data-lifted]) .kit-sort-grip {
+  background-color: rgba(255, 255, 255, 0.09);
+  color: var(--kit-text);
+  cursor: grabbing;
+}
+.kit-sort-grip:where([aria-disabled='true']) {
+  cursor: default;
+  opacity: 0.45;
+}
+.kit-sort-body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+/* Where the lifted row will land: a sunk slot that glides with the rows around it. */
+.kit-sort-slot {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.24);
+  box-shadow: var(--kit-shadow-track);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 250ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 150ms ease;
+}
+.kit-sort-slot:where([data-shown='true']) {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-sort-row,
+  .kit-sort-row::after,
+  .kit-sort-slot {
+    transition-duration: 1ms !important;
+  }
+}
+
+/* @kit picked */
+/*
+  The bar for what is picked in a list: how many, what can be done with them, and a key to unpick them all. It rises
+  in (250ms) at the foot of the box the list scrolls in as soon as one row is picked, and sinks away (200ms) when the
+  last is unpicked. The count rolls. A screen reader hears the count once each time it changes, and a keyboard user
+  in the bar when it goes is taken back to where they came from.
+*/
+.kit-picked-dock {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  height: 0;
+}
+.kit-picked {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  max-width: calc(100% - 24px);
+  height: 52px;
+  padding: 0 8px 0 16px;
+  border-radius: 16px;
+  background: var(--kit-raised);
+  box-shadow: var(--kit-shadow-raised);
+  translate: -50% 0;
+  white-space: nowrap;
+  animation: kit-picked-in 250ms var(--kit-drawer) both;
+}
+.kit-picked:where([data-state='closed']) {
+  pointer-events: none;
+  animation: kit-picked-out 200ms var(--kit-exit) forwards;
+}
+.kit-picked-count {
+  padding-right: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+.kit-picked-keys {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.kit-picked-line {
+  flex-shrink: 0;
+  width: 1px;
+  height: 20px;
+  background: var(--kit-hair);
+}
+@keyframes kit-picked-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.95);
+  }
+}
+@keyframes kit-picked-out {
+  to {
+    opacity: 0;
+    transform: translateY(12px) scale(0.95);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-picked {
+    animation-duration: 1ms !important;
+  }
+}
+
+/* @kit card */
+/* The card a part sits in. Its layout answers its own width, not the window's. */
+.kit-card {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 420px;
+  padding: 20px;
+  border-radius: 20px;
+  background: var(--kit-surface);
+  box-shadow: var(--kit-shadow-card);
+  color: var(--kit-text);
+  font-size: 14px;
+  text-align: left;
+  container-type: inline-size;
+}

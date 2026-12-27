@@ -1,0 +1,7 @@
+.data
+.claude
+dist
+dist-cloud
+node_modules
+bridge
+.env*

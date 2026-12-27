@@ -1,0 +1,12 @@
+{
+  "name": "chat-tracker",
+  "version": "0.2.0",
+  "description": "Live task tracker for Code sessions: topics, progress by task-list steps, previews of results, open, archive and delete",
+  "types": "./types/index.d.ts",
+  "author": {
+    "name": "booorlak-bit",
+    "url": "https://github.com/booorlak-bit"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/booorlak-bit/claude-chat-tracker"
+}

@@ -1,0 +1,31 @@
+{
+  "name": "chat-tracker",
+  "private": true,
+  "version": "0.2.0",
+  "license": "MIT",
+  "type": "module",
+  "description": "A live tracker for Claude Code chats, built from Collider UI parts.",
+  "scripts": {
+    "build": "vite build",
+    "build:demo": "vite build --mode demo",
+    "build:cloud": "vite build --mode cloud",
+    "dev": "vite --port 3485",
+    "dev:demo": "vite --port 3485 --mode demo",
+    "serve": "node server.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "5.3.2",
+    "lucide-react": "0.577.0",
+    "react": "19.2.3",
+    "react-dom": "19.2.3"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "5.2.0",
+    "typescript": "5.9.3",
+    "vite": "7.3.8"
+  }
+}

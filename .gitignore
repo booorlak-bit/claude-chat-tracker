@@ -1,0 +1,11 @@
+dist
+dist-cloud
+.data
+node_modules
+.claude
+.vercel
+.DS_Store
+.env*
+
+# Claude Code writes these for the editor
+bridge/chat-tracker/.claude-plugin/types
